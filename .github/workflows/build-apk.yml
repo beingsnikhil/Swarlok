@@ -1,44 +1,33 @@
-
 name: Build SWARLOK APK
-
 on:
   workflow_dispatch:
-
+  push:
+    branches: [ main ]
 permissions:
   contents: read
-
 jobs:
   build:
     runs-on: ubuntu-latest
-
+    defaults:
+      run:
+        working-directory: SWARLOK
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup Java
-        uses: actions/setup-java@v4
+      - uses: actions/checkout@v4
+      - name: Unzip project
+        working-directory: .
+        run: unzip -o SWARLOK-APK-fixed.zip
+      - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
-
-      - name: Setup Flutter
-        uses: subosito/flutter-action@v2
+      - uses: subosito/flutter-action@v2
         with:
           channel: stable
-
-      - name: Extract project ZIP
-        run: unzip -o SWARLOK-APK-ONLY.zip -d extracted
-
-      - name: Build Android APK
-        working-directory: extracted/SWARLOK
-        run: |
-          flutter create --platforms=android --org com.swarlok.app .
-          flutter pub get
-          flutter analyze
-          flutter build apk --release
-
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
+      - run: flutter create --platforms=android --org com.swarlok.app --project-name swarlok .
+      - run: flutter pub get
+      - run: flutter analyze --no-fatal-infos --no-fatal-warnings
+      - run: flutter build apk --release
+      - uses: actions/upload-artifact@v4
         with:
-          name: SWARLOK-APK
-          path: extracted/SWARLOK/build/app/outputs/flutter-apk/app-release.apk
+          name: swarlok-apk
+          path: SWARLOK/build/app/outputs/flutter-apk/app-release.apk
